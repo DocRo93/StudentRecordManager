@@ -28,6 +28,20 @@ public class StudentService
         return _students.Where(s => s.Name.Contains(name, StringComparison.OrdinalIgnoreCase)).ToList();
     }
 
+
+    //Sorts the list _students in order of name, age and course:
+    public List<Student> GetSorted(string sortBy)
+    {
+        return sortBy switch
+        {
+            "name" => _students.OrderBy(s => s.Name).ToList(),
+            "age" => _students.OrderBy(s => s.Age).ToList(),
+            "course" => _students.OrderBy(s => s.Course).ToList(),
+            _ => _students.ToList()
+        };
+
+    }
+
     public void AddStudent(int id, string name, int age, string course)
     {
         Validate(id, name, age, course);

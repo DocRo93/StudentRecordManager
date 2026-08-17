@@ -14,12 +14,18 @@ while (true)
     Console.WriteLine(" STUDENT RECORDS MANAGER");
     Console.WriteLine("====================================");
     Console.WriteLine("1. Add student");
-    Console.WriteLine("2. List students");
-    Console.WriteLine("3. Find student by ID");
-    Console.WriteLine("4. Find student by name");
-    Console.WriteLine("5. Update student");
-    Console.WriteLine("6. Delete student");
-    Console.WriteLine("7. Exit");
+    Console.WriteLine("2. Find student by ID");
+    Console.WriteLine("3. Find student by name");
+    Console.WriteLine("4. Update student");
+    Console.WriteLine("5. Delete student");
+    Console.WriteLine("6. Exit");
+    Console.WriteLine(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>");
+    Console.WriteLine("List and sort students: ");
+    Console.WriteLine("<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<");
+    Console.WriteLine("7. by datetime added");
+    Console.WriteLine("8. by name");
+    Console.WriteLine("9. by age");
+    Console.WriteLine("10. by course");
     Console.Write("Choice: ");
 
     string choice = Console.ReadLine() ?? string.Empty;
@@ -29,12 +35,15 @@ while (true)
         switch (choice)
         {
             case "1": AddStudent(service); break;
-            case "2": ListStudents(service); break;
-            case "3": FindStudent(service); break;
-            case "4": FindStudentName(service); break;
-            case "5": UpdateStudent(service); break;
-            case "6": DeleteStudent(service); break;
-            case "7": return;
+            case "2": FindStudent(service); break;
+            case "3": FindStudentName(service); break;
+            case "4": UpdateStudent(service); break;
+            case "5": DeleteStudent(service); break;
+            case "6": return;
+            case "7": ListStudents(service); break;
+            case "8": SortListStudents(service, "name"); break;
+            case "9": SortListStudents(service, "age"); break;
+            case "10":SortListStudents(service, "course"); break;
             default: Console.WriteLine("Invalid menu option."); break;
         }
     }
@@ -97,6 +106,15 @@ static void ListStudents(StudentService service)
     Console.WriteLine(new string('-', 55));
     foreach (var student in service.GetAll())
         Console.WriteLine(student);
+}
+
+static void SortListStudents(StudentService service, string sortBy)
+{
+    Console.WriteLine("Student list sorted by ");
+    Console.WriteLine("ID    Name                 Age   Course");
+    Console.WriteLine(new string('-', 55));
+    List<Student> studentObj = service.GetSorted(sortBy);
+    studentObj.ForEach(student =>  Console.WriteLine(student));
 }
 
 static void FindStudent(StudentService service)
