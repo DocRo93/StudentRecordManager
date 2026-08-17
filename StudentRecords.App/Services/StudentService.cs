@@ -23,6 +23,11 @@ public class StudentService
              ?? throw new StudentNotFoundException(id);
     }
 
+    public List<Student> GetByName(string name)
+    {
+        return _students.Where(s => s.Name.Contains(name, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+
     public void AddStudent(int id, string name, int age, string course)
     {
         Validate(id, name, age, course);

@@ -1,4 +1,5 @@
 ﻿using StudentRecords.App.Exceptions;
+using StudentRecords.App.Models;
 using StudentRecords.App.Repositories;
 using StudentRecords.App.Services;
 
@@ -14,10 +15,11 @@ while (true)
     Console.WriteLine("====================================");
     Console.WriteLine("1. Add student");
     Console.WriteLine("2. List students");
-    Console.WriteLine("3. Find student");
-    Console.WriteLine("4. Update student");
-    Console.WriteLine("5. Delete student");
-    Console.WriteLine("6. Exit");
+    Console.WriteLine("3. Find student by ID");
+    Console.WriteLine("4. Find student by name");
+    Console.WriteLine("5. Update student");
+    Console.WriteLine("6. Delete student");
+    Console.WriteLine("7. Exit");
     Console.Write("Choice: ");
 
     string choice = Console.ReadLine() ?? string.Empty;
@@ -29,9 +31,10 @@ while (true)
             case "1": AddStudent(service); break;
             case "2": ListStudents(service); break;
             case "3": FindStudent(service); break;
-            case "4": UpdateStudent(service); break;
-            case "5": DeleteStudent(service); break;
-            case "6": return;
+            case "4": FindStudentName(service); break;
+            case "5": UpdateStudent(service); break;
+            case "6": DeleteStudent(service); break;
+            case "7": return;
             default: Console.WriteLine("Invalid menu option."); break;
         }
     }
@@ -100,6 +103,23 @@ static void FindStudent(StudentService service)
 {
     int id = ReadInt("Student ID: ");
     Console.WriteLine(service.GetById(id));
+}
+
+static void FindStudentName(StudentService service)
+{
+    string name = ReadRequired("Student name: ");
+    List<Student> matches = service.GetByName(name);
+
+    if (matches.Count == 0)
+    {
+        Console.WriteLine("No students found matching that name.");
+    }
+    else
+    {
+        foreach (var student in matches)
+            Console.WriteLine(student);
+
+    }
 }
 
 static void UpdateStudent(StudentService service)
