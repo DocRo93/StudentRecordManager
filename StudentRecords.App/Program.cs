@@ -26,6 +26,11 @@ while (true)
     Console.WriteLine("8. by name");
     Console.WriteLine("9. by age");
     Console.WriteLine("10. by course");
+    Console.WriteLine("------------------------------------");
+    Console.WriteLine("Statistics: ");
+    Console.WriteLine("------------------------------------");
+    Console.WriteLine("11. Course summary");
+
     Console.Write("Choice: ");
 
     string choice = Console.ReadLine() ?? string.Empty;
@@ -43,7 +48,8 @@ while (true)
             case "7": ListStudents(service); break;
             case "8": SortListStudents(service, "name"); break;
             case "9": SortListStudents(service, "age"); break;
-            case "10":SortListStudents(service, "course"); break;
+            case "10": SortListStudents(service, "course"); break;
+            case "11": CourseSummary(service); break;
             default: Console.WriteLine("Invalid menu option."); break;
         }
     }
@@ -100,6 +106,7 @@ static void AddStudent(StudentService service)
     Console.WriteLine("Student added.");
 }
 
+//Lists all students in the order they were added
 static void ListStudents(StudentService service)
 {
     Console.WriteLine("ID    Name                 Age   Course");
@@ -108,13 +115,27 @@ static void ListStudents(StudentService service)
         Console.WriteLine(student);
 }
 
+//Sorts students by name, age and course
 static void SortListStudents(StudentService service, string sortBy)
 {
-    Console.WriteLine("Student list sorted by ");
+    Console.WriteLine($"Student list sorted by {sortBy}");
     Console.WriteLine("ID    Name                 Age   Course");
     Console.WriteLine(new string('-', 55));
     List<Student> studentObj = service.GetSorted(sortBy);
     studentObj.ForEach(student =>  Console.WriteLine(student));
+}
+
+//Shows stats about each course
+static void CourseSummary(StudentService service)
+{
+    Console.WriteLine();
+    Console.WriteLine("Course:                No. of students:");
+    Console.WriteLine(new string('-', 55));
+    Dictionary<string, int> courseSum = service.GetCourseSummary();
+    foreach (KeyValuePair<string, int> course in courseSum)
+    {
+        Console.WriteLine($" {course.Key, -25}   {course.Value, 5}");
+    }
 }
 
 static void FindStudent(StudentService service)

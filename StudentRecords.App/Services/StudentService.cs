@@ -42,6 +42,15 @@ public class StudentService
 
     }
 
+    //Gets course stats
+    public Dictionary<string, int> GetCourseSummary()
+    {
+        Dictionary<string, int> summary = _students
+            .GroupBy(s => s.Course)
+            .ToDictionary(g => g.Key, g => g.Count());
+        return summary;
+    }
+
     public void AddStudent(int id, string name, int age, string course)
     {
         Validate(id, name, age, course);
