@@ -53,30 +53,37 @@ public class StudentService
 
     public void AddStudent(int id, string name, int age, string course)
     {
-        Validate(id, name, age, course);
-
-        if (_students.Any(s => s.Id == id))
-            throw new InvalidOperationException($"Student ID {id} already exists.");
-
-        _students.Add(new Student
+        
+        var newStudent = new Student
         {
             Id = id,
             Name = name.Trim(),
             Age = age,
             Course = course.Trim()
-        });
+        };
+        
+        newStudent.Validate();
+
+        if (_students.Any(s => s.Id == id))
+            throw new InvalidOperationException($"Student ID {id} already exists.");
+
+        _students.Add(newStudent);
 
         Save();
     }
 
     public void UpdateStudent(int id, string name, int age, string course)
     {
-        Validate(id, name, age, course);
+        
+        
         Student student = GetById(id);
 
         student.Name = name.Trim();
         student.Age = age;
         student.Course = course.Trim();
+
+        student.Validate();
+
         Save();
     }
 
@@ -88,15 +95,5 @@ public class StudentService
     }
 
     private void Save() => _repository.SaveAll(_students);
-    private static void Validate(int id, string name, int age, string course)
-    {
-        if (id <= 0)
-            throw new ArgumentOutOfRangeException(nameof(id), "ID must be positive.");
-        if (string.IsNullOrWhiteSpace(name))
-            throw new ArgumentException("Name is required.", nameof(name));
-        if (age < 16 || age > 120)
-            throw new ArgumentOutOfRangeException(nameof(age), "Age must be between 16 and 120.");
-        if (string.IsNullOrWhiteSpace(course))
-            throw new ArgumentException("Course is required.", nameof(course));
-    }
+
 }
