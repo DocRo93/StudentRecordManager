@@ -8,11 +8,14 @@ public class StudentService
 {
     private readonly IStudentRepository _repository;
     private readonly List<Student> _students;
+    private readonly ILogger _logger;
 
-    public StudentService(IStudentRepository repository)
+    public StudentService(IStudentRepository repository, ILogger logger)
     {
         _repository = repository;
         _students = repository.GetAll();
+        _logger = logger;
+
     }
 
     public IReadOnlyList<Student> GetAll() => _students.AsReadOnly();

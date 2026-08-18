@@ -3,10 +3,15 @@ using StudentRecords.App.Models;
 using StudentRecords.App.Repositories;
 using StudentRecords.App.Services;
 using System.Text.Json;
+using System.Xml.Linq;
 
 IStudentRepository repository =
     new JsonStudentRepository(Path.Combine("Data", "students.json"));
-StudentService service = new StudentService(repository);
+ILogger logger =
+    new FileLogger(Path.Combine("Data", "activity.log"));
+StudentService service = new StudentService(repository, logger);
+
+
 
 while (true)
 {
@@ -100,7 +105,7 @@ static string ReadRequired(string prompt)
     }
 }
 
-static void AddStudent(StudentService service)
+void AddStudent(StudentService service)
 {
     int id = ReadInt("ID: ");
     string name = ReadRequired("Name: ");
@@ -108,6 +113,7 @@ static void AddStudent(StudentService service)
     string course = ReadRequired("Course: ");
     service.AddStudent(id, name, age, course);
     Console.WriteLine("Student added.");
+    logger.Log($"Added student: {id}, {name}, {age}, {course}");
 }
 
 //Lists all students in the order they were added
@@ -143,7 +149,7 @@ static void CourseSummary(StudentService service)
 }
 
 //Exports all data to a csv file
-static void ExportCSV(StudentService service)
+void ExportCSV(StudentService service)
 {
     List<string> rows = new() { "Id,Name,Age,Course" };
 
@@ -154,6 +160,7 @@ static void ExportCSV(StudentService service)
 
     File.WriteAllLines(Path.Combine("Data", "students.csv"), rows);
     Console.WriteLine("All student data successfully exported to CSV file.");
+    logger.Log("Exported CSV file");
 }
 
 static void FindStudent(StudentService service)
@@ -179,7 +186,7 @@ static void FindStudentName(StudentService service)
     }
 }
 
-static void UpdateStudent(StudentService service)
+void UpdateStudent(StudentService service)
 {
     int id = ReadInt("Student ID: ");
     string name = ReadRequired("New name: ");
@@ -187,11 +194,13 @@ static void UpdateStudent(StudentService service)
     string course = ReadRequired("New course: ");
     service.UpdateStudent(id, name, age, course);
     Console.WriteLine("Student updated.");
+    logger.Log($"Updated student: {id}, {name}, {age}, {course}");
 }
 
-static void DeleteStudent(StudentService service)
+void DeleteStudent(StudentService service)
 {
     int id = ReadInt("Student ID: ");
     service.DeleteStudent(id);
     Console.WriteLine("Student deleted.");
+    logger.Log($"Deleted student: ID: {id}");
 }
