@@ -1,15 +1,4 @@
-﻿//using System;
-//using System.Collections.Generic;
-//using System.Text;
-
-//namespace StudentRecords.Tests
-//{
-//    internal class StudentServiceTests
-//    {
-//    }
-//}
-
-using NUnit.Framework;
+﻿using NUnit.Framework;
 using StudentRecords.App.Exceptions;
 using StudentRecords.App.Services;
 
@@ -23,7 +12,7 @@ public class StudentServiceTests
     [SetUp]
     public void SetUp()
     {
-        _service = new StudentService(new InMemoryStudentRepository());
+        _service = new StudentService(new InMemoryStudentRepository(), new TestLogger());
     }
 
     [Test]
