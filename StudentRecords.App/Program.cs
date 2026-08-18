@@ -2,6 +2,7 @@
 using StudentRecords.App.Models;
 using StudentRecords.App.Repositories;
 using StudentRecords.App.Services;
+using System.Text.Json;
 
 IStudentRepository repository =
     new JsonStudentRepository(Path.Combine("Data", "students.json"));
@@ -30,7 +31,9 @@ while (true)
     Console.WriteLine("Statistics: ");
     Console.WriteLine("------------------------------------");
     Console.WriteLine("11. Course summary");
-
+    Console.WriteLine("12. Export all data to csv file");
+    Console.WriteLine(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>");
+    Console.WriteLine("<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<");
     Console.Write("Choice: ");
 
     string choice = Console.ReadLine() ?? string.Empty;
@@ -50,6 +53,7 @@ while (true)
             case "9": SortListStudents(service, "age"); break;
             case "10": SortListStudents(service, "course"); break;
             case "11": CourseSummary(service); break;
+            case "12": ExportCSV(service); break;
             default: Console.WriteLine("Invalid menu option."); break;
         }
     }
@@ -136,6 +140,20 @@ static void CourseSummary(StudentService service)
     {
         Console.WriteLine($" {course.Key, -25}   {course.Value, 5}");
     }
+}
+
+//Exports all data to a csv file
+static void ExportCSV(StudentService service)
+{
+    List<string> rows = new() { "Id,Name,Age,Course" };
+
+    foreach (var student in service.GetAll())
+    {
+        rows.Add($"{student.Id},{student.Name},{student.Age},{student.Course}");
+    }
+
+    File.WriteAllLines(Path.Combine("Data", "students.csv"), rows);
+    Console.WriteLine("All student data successfully exported to CSV file.");
 }
 
 static void FindStudent(StudentService service)
