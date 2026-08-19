@@ -9,6 +9,7 @@ builder.Services.AddOpenApi();
 
 Console.WriteLine("Current directory: " + Directory.GetCurrentDirectory());
 
+//gets correct path for json file containing student data
 string dataPath = Path.Combine(
     Directory.GetCurrentDirectory(), "..", "StudentRecords.App", "bin", "Debug", "net10.0", "Data", "students.json");
 dataPath = Path.GetFullPath(dataPath);
@@ -54,19 +55,6 @@ app.MapGet("/api/students/export/csv", (StudentService service) =>
     byte[] bytes = System.Text.Encoding.UTF8.GetBytes(csv);
     return Results.File(bytes, "text/csv", "students.csv");
 });
-
-//app.MapPost("/api/students", (StudentRequest request, StudentService service) =>
-//{
-//    service.AddStudent(request.Id, request.Name, request.Age, request.Course);
-//    return Results.Ok("Student added.");
-//});
-
-//app.MapPut("/api/students/{id}", (int id, StudentRequest request, StudentService service) =>
-//{
-//    service.UpdateStudent(id, request.Name, request.Age, request.Course);
-//    return Results.Ok("Student updated.");
-//});
-
 
 app.MapPost("/api/students", (StudentRequest request, StudentService service) =>
 {

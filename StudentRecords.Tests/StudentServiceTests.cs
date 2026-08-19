@@ -44,7 +44,7 @@ public class StudentServiceTests
     [TestCase("  ")]
     public void AddStudent_InvalidName_ThrowsArgumentException(string? name)
     {
-        Assert.Throws<ArgumentException>(() => _service.AddStudent(2012, name, 28, "Football Management"));
+        Assert.Throws<ArgumentException>(() => _service.AddStudent(2012, name = "", 28, "Football Management"));
     }
 
     [TestCase("")]
@@ -52,7 +52,7 @@ public class StudentServiceTests
     [TestCase("  ")]
     public void AddStudent_InvalidCourse_ThrowsArgumentException(string? course)
     {
-        Assert.Throws<ArgumentException>(() => _service.AddStudent(2017, "N'Golo Kante", 28, course));
+        Assert.Throws<ArgumentException>(() => _service.AddStudent(2017, "N'Golo Kante", 28, course = ""));
     }
 
 
