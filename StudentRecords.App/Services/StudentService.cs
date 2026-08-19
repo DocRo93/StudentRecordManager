@@ -60,32 +60,36 @@ public class StudentService
         var newStudent = new Student
         {
             Id = id,
-            Name = name.Trim(),
+            Name = name,
             Age = age,
-            Course = course.Trim()
+            Course = course
         };
         
         newStudent.Validate();
+
+        newStudent.Name = newStudent.Name.Trim();
+        newStudent.Course = newStudent.Course.Trim();
 
         if (_students.Any(s => s.Id == id))
             throw new InvalidOperationException($"Student ID {id} already exists.");
 
         _students.Add(newStudent);
-
         Save();
     }
 
     public void UpdateStudent(int id, string name, int age, string course)
     {
         
-        
         Student student = GetById(id);
 
-        student.Name = name.Trim();
+        student.Name = name;
         student.Age = age;
-        student.Course = course.Trim();
+        student.Course = course;
 
         student.Validate();
+
+        student.Name = student.Name.Trim();
+        student.Course = student.Course.Trim();
 
         Save();
     }
