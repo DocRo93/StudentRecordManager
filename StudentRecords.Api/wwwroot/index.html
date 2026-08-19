@@ -1,0 +1,413 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Records Manager</title>
+    <style>
+        body {
+            font-family: Segoe UI, Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 2rem;
+            color: #222;
+        }
+
+        h1 {
+            margin-bottom: 0.25rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        form, .toolbar {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+            form input {
+                padding: 0.5rem;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                font-size: 1rem;
+            }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        form button {
+            grid-column: span 2;
+            padding: 0.6rem;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+            form button:hover {
+                background: #1d4ed8;
+            }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+            .toolbar input {
+                padding: 0.5rem;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                font-size: 1rem;
+                flex: 1;
+                min-width: 140px;
+            }
+
+            .toolbar button, .toolbar select {
+                padding: 0.5rem 0.8rem;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                font-size: 0.95rem;
+                background: white;
+                cursor: pointer;
+            }
+
+                .toolbar button.primary {
+                    background: #2563eb;
+                    color: white;
+                    border: none;
+                }
+
+                    .toolbar button.primary:hover {
+                        background: #1d4ed8;
+                    }
+
+            .toolbar .clear-link {
+                background: none;
+                border: none;
+                color: #2563eb;
+                text-decoration: underline;
+                cursor: pointer;
+                padding: 0.5rem;
+            }
+
+        .table-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+            .table-header-bar select {
+                padding: 0.4rem 0.6rem;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                font-size: 0.9rem;
+                background: white;
+                cursor: pointer;
+            }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .edit-btn {
+            background: #059669;
+            color: white;
+            border: none;
+            padding: 0.35rem 0.7rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-right: 0.4rem;
+        }
+
+            .edit-btn:hover {
+                background: #047857;
+            }
+
+        .delete-btn {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 0.35rem 0.7rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+            .delete-btn:hover {
+                background: #b91c1c;
+            }
+
+        #status {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Student Records Manager</h1>
+        <p id="status">Loading students...</p>
+
+        <form id="addForm">
+            <input type="hidden" id="editMode" value="false">
+            <input type="number" id="id" placeholder="ID" min="1" step="1" required>
+            <input type="text" id="name" placeholder="Name" required>
+            <input type="number" id="age" placeholder="Age" min="16" max="120" step="1" required>
+            <input type="text" id="course" placeholder="Course" required>
+            <button type="submit" id="submitBtn">Add Student</button>
+            <button type="button" id="cancelEditBtn" onclick="cancelEdit()" style="display:none; grid-column: span 2; background:#6b7280;">Cancel Edit</button>
+        </form>
+
+        <div class="toolbar">
+            <input type="number" id="searchId" placeholder="Search by ID" min="1" step="1">
+            <button class="primary" onclick="searchById()">Find by ID</button>
+
+            <input type="text" id="searchName" placeholder="Search by name">
+            <button class="primary" onclick="searchByName()">Find by name</button>
+
+            <button class="clear-link" onclick="loadStudents()">Show all / clear search</button>
+            <button class="primary" onclick="downloadCsv()">Download CSV</button>
+        </div>
+
+        <div class="table-header-bar">
+            <span id="resultCount"></span>
+            <label for="sortBy">Sort by:</label>
+            <select id="sortBy" onchange="sortStudents()">
+                <option value="">Date added</option>
+                <option value="name">Name</option>
+                <option value="age">Age</option>
+                <option value="course">Course</option>
+            </select>
+        </div>
+
+        <table>
+            <thead>
+                <tr><th>ID</th><th>Name</th><th>Age</th><th>Course</th><th></th></tr>
+            </thead>
+            <tbody id="studentTableBody"></tbody>
+        </table>
+    </div>
+
+    <script>
+        const apiBase = "/api/students";
+
+        document.querySelectorAll('input[type=number]').forEach(input => {
+            input.addEventListener('keydown', e => {
+                if (e.key === '-' || e.key === 'e') e.preventDefault();
+            });
+        });
+
+        function renderStudents(students, emptyMessage) {
+            const status = document.getElementById("status");
+            const tbody = document.getElementById("studentTableBody");
+            tbody.innerHTML = "";
+
+            if (students.length === 0) {
+                status.textContent = emptyMessage;
+            } else {
+                status.textContent = `${students.length} student(s) shown.`;
+            }
+
+            students.forEach(student => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+            <td>${student.id}</td>
+            <td>${student.name}</td>
+            <td>${student.age}</td>
+            <td>${student.course}</td>
+            <td>
+              <button class="edit-btn" onclick='startEdit(${JSON.stringify(student)})'>Edit</button>
+              <button class="delete-btn" onclick="deleteStudent(${student.id})">Delete</button>
+            </td>
+          `;
+                tbody.appendChild(row);
+            });
+        }
+
+        async function loadStudents() {
+            const status = document.getElementById("status");
+            document.getElementById("searchId").value = "";
+            document.getElementById("searchName").value = "";
+            document.getElementById("sortBy").value = "";
+            try {
+                const response = await fetch(apiBase);
+                const students = await response.json();
+                renderStudents(students, "No students yet — add one below.");
+            } catch (err) {
+                status.textContent = "Failed to load students: " + err.message;
+            }
+        }
+
+        async function searchById() {
+            const status = document.getElementById("status");
+            const id = document.getElementById("searchId").value;
+            if (!id) { status.textContent = "Enter an ID to search."; return; }
+
+            try {
+                const response = await fetch(`${apiBase}/${id}`);
+                if (!response.ok) {
+                    renderStudents([], `No student found with ID ${id}.`);
+                    return;
+                }
+                const student = await response.json();
+                renderStudents([student], "");
+            } catch (err) {
+                status.textContent = "Search failed: " + err.message;
+            }
+        }
+
+        async function searchByName() {
+            const status = document.getElementById("status");
+            const name = document.getElementById("searchName").value.trim();
+            if (!name) { status.textContent = "Enter a name to search."; return; }
+
+            try {
+                const response = await fetch(`${apiBase}/search?name=${encodeURIComponent(name)}`);
+                const students = await response.json();
+                renderStudents(students, `No students found matching "${name}".`);
+            } catch (err) {
+                status.textContent = "Search failed: " + err.message;
+            }
+        }
+
+        async function sortStudents() {
+            const sortBy = document.getElementById("sortBy").value;
+            if (!sortBy) { loadStudents(); return; }
+
+            const status = document.getElementById("status");
+            try {
+                const response = await fetch(`${apiBase}/sorted?by=${sortBy}`);
+                const students = await response.json();
+                renderStudents(students, "No students to sort.");
+            } catch (err) {
+                status.textContent = "Sort failed: " + err.message;
+            }
+        }
+
+        function startEdit(student) {
+            document.getElementById("editMode").value = "true";
+            document.getElementById("id").value = student.id;
+            document.getElementById("id").disabled = true;
+            document.getElementById("name").value = student.name;
+            document.getElementById("age").value = student.age;
+            document.getElementById("course").value = student.course;
+            document.getElementById("submitBtn").textContent = "Save Changes";
+            document.getElementById("cancelEditBtn").style.display = "inline-block";
+            document.getElementById("status").textContent = `Editing student ${student.id}. Update the fields and click Save Changes.`;
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function cancelEdit() {
+            const form = document.getElementById("addForm");
+            form.reset();
+            document.getElementById("editMode").value = "false";
+            document.getElementById("id").disabled = false;
+            document.getElementById("submitBtn").textContent = "Add Student";
+            document.getElementById("cancelEditBtn").style.display = "none";
+            document.getElementById("status").textContent = "Edit cancelled.";
+        }
+
+        function downloadCsv() {
+            window.location.href = `${apiBase}/export/csv`;
+        }
+
+        async function deleteStudent(id) {
+            const status = document.getElementById("status");
+            try {
+                const response = await fetch(`${apiBase}/${id}`, { method: "DELETE" });
+                if (!response.ok) throw new Error(await response.text());
+                status.textContent = `Student ${id} deleted.`;
+                loadStudents();
+            } catch (err) {
+                status.textContent = "Delete failed: " + err.message;
+            }
+        }
+
+        document.getElementById("addForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const status = document.getElementById("status");
+            const form = document.getElementById("addForm");
+            const isEdit = document.getElementById("editMode").value === "true";
+            const id = parseInt(document.getElementById("id").value);
+
+            const payload = {
+                id: id,
+                name: document.getElementById("name").value,
+                age: parseInt(document.getElementById("age").value),
+                course: document.getElementById("course").value
+            };
+
+            try {
+                const url = isEdit ? `${apiBase}/${id}` : apiBase;
+                const method = isEdit ? "PUT" : "POST";
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error(await response.text());
+
+                status.textContent = isEdit ? "Student updated." : "Student added.";
+                form.reset();
+                document.getElementById("id").disabled = false;
+                document.getElementById("editMode").value = "false";
+                document.getElementById("submitBtn").textContent = "Add Student";
+                document.getElementById("cancelEditBtn").style.display = "none";
+                loadStudents();
+            } catch (err) {
+                status.textContent = (isEdit ? "Update failed: " : "Add failed: ") + err.message;
+            }
+        });
+
+        loadStudents();
+    </script>
+</body>
+</html>
+
+
