@@ -1,3 +1,4 @@
+using StudentRecords.App.Exceptions;
 using StudentRecords.App.Repositories;
 using StudentRecords.App.Services;
 using ILogger = StudentRecords.App.Services.ILogger;
@@ -54,16 +55,51 @@ app.MapGet("/api/students/export/csv", (StudentService service) =>
     return Results.File(bytes, "text/csv", "students.csv");
 });
 
+//app.MapPost("/api/students", (StudentRequest request, StudentService service) =>
+//{
+//    service.AddStudent(request.Id, request.Name, request.Age, request.Course);
+//    return Results.Ok("Student added.");
+//});
+
+//app.MapPut("/api/students/{id}", (int id, StudentRequest request, StudentService service) =>
+//{
+//    service.UpdateStudent(id, request.Name, request.Age, request.Course);
+//    return Results.Ok("Student updated.");
+//});
+
+
 app.MapPost("/api/students", (StudentRequest request, StudentService service) =>
 {
-    service.AddStudent(request.Id, request.Name, request.Age, request.Course);
-    return Results.Ok("Student added.");
+    try
+    {
+        service.AddStudent(request.Id, request.Name, request.Age, request.Course);
+        return Results.Ok("Student added.");
+    }
+    catch (InvalidOperationException ex)
+    {
+        return Results.Conflict(ex.Message);
+    }
+    catch (ArgumentException ex)
+    {
+        return Results.BadRequest(ex.Message);
+    }
 });
 
 app.MapPut("/api/students/{id}", (int id, StudentRequest request, StudentService service) =>
 {
-    service.UpdateStudent(id, request.Name, request.Age, request.Course);
-    return Results.Ok("Student updated.");
+    try
+    {
+        service.UpdateStudent(id, request.Name, request.Age, request.Course);
+        return Results.Ok("Student updated.");
+    }
+    catch (StudentNotFoundException ex)
+    {
+        return Results.NotFound(ex.Message);
+    }
+    catch (ArgumentException ex)
+    {
+        return Results.BadRequest(ex.Message);
+    }
 });
 
 app.MapDelete("/api/students/{id}", (int id, StudentService service) =>
