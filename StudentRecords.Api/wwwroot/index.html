@@ -2,239 +2,652 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Student Records Manager</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registry — Student Records</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --navy-900: #131B33;
+            --navy-800: #1E2A4A;
+            --navy-700: #2B3A63;
+            --amber-500: #C87F0A;
+            --amber-600: #A86608;
+            --amber-100: #FCEFDA;
+            --success-600: #1F7A4D;
+            --success-100: #E4F4EC;
+            --danger-600: #B3261E;
+            --danger-100: #FBE9E8;
+            --bg: #F5F6F9;
+            --surface: #FFFFFF;
+            --border: #E3E6ED;
+            --text-900: #171A26;
+            --text-600: #545A6E;
+            --text-400: #8B90A3;
+            --radius: 10px;
+            --shadow: 0 1px 2px rgba(19,27,51,0.04), 0 4px 16px rgba(19,27,51,0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Segoe UI, Arial, sans-serif;
-            background: #f4f4f4;
             margin: 0;
-            padding: 2rem;
-            color: #222;
+            font-family: 'IBM Plex Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text-900);
+            -webkit-font-smoothing: antialiased;
         }
 
-        h1 {
-            margin-bottom: 0.25rem;
+        .mono {
+            font-family: 'IBM Plex Mono', monospace;
         }
 
-        .container {
-            max-width: 800px;
+        /* ---------- App bar ---------- */
+        .app-bar {
+            background: var(--navy-900);
+            color: white;
+            padding: 0.9rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .brand-mark {
+            width: 30px;
+            height: 30px;
+            border-radius: 7px;
+            background: linear-gradient(135deg, var(--amber-500), #E0972C);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--navy-900);
+            flex-shrink: 0;
+        }
+
+        .brand-text {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            font-size: 1.05rem;
+            letter-spacing: -0.01em;
+        }
+
+        .brand-sub {
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.55);
+            letter-spacing: 0.02em;
+            margin-top: -1px;
+        }
+
+        .app-bar-right {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.6);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        /* ---------- Layout ---------- */
+        .shell {
+            max-width: 1080px;
             margin: 0 auto;
+            padding: 2rem 2rem 4rem;
         }
 
-        form, .toolbar {
-            background: white;
-            padding: 1.5rem;
+        .page-heading {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+            .page-heading h1 {
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 1.6rem;
+                font-weight: 600;
+                letter-spacing: -0.015em;
+                margin: 0;
+            }
+
+            .page-heading p {
+                margin: 0.15rem 0 0;
+                color: var(--text-600);
+                font-size: 0.9rem;
+            }
+
+        /* ---------- Stats strip (signature element) ---------- */
+        .stats-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 1.75rem;
+            box-shadow: var(--shadow);
+        }
+
+        .stat {
+            background: var(--surface);
+            padding: 1.1rem 1.3rem;
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-400);
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+
+        .stat-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--navy-900);
+            line-height: 1;
+        }
+
+            .stat-value.accent {
+                color: var(--amber-600);
+            }
+
+        /* ---------- Status line ---------- */
+        #status {
+            font-size: 0.85rem;
+            color: var(--text-600);
+            margin-bottom: 1.25rem;
+            padding: 0.6rem 0.9rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
             border-radius: 8px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+            #status.visible {
+                display: block;
+            }
+
+            #status.error {
+                background: var(--danger-100);
+                border-color: #F3C6C3;
+                color: var(--danger-600);
+            }
+
+            #status.success {
+                background: var(--success-100);
+                border-color: #BFE3CE;
+                color: var(--success-600);
+            }
+
+        /* ---------- Card / panel ---------- */
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
             margin-bottom: 1.5rem;
         }
 
-        form {
+        .panel-header {
+            padding: 1rem 1.3rem 0.8rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+            .panel-header h2 {
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 0.95rem;
+                font-weight: 600;
+                margin: 0;
+            }
+
+        .panel-body {
+            padding: 1.3rem;
+        }
+
+        /* ---------- Form ---------- */
+        .form-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.75rem;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.9rem;
+            align-items: end;
         }
 
-            form input {
-                padding: 0.5rem;
-                border: 1px solid #ccc;
-                border-radius: 4px;
-                font-size: 1rem;
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+            .field label {
+                font-size: 0.72rem;
+                font-weight: 600;
+                color: var(--text-600);
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
             }
 
-        input[type=number]::-webkit-inner-spin-button,
-        input[type=number]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
+        input, select {
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 0.92rem;
+            padding: 0.55rem 0.7rem;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: var(--surface);
+            color: var(--text-900);
+            transition: border-color 0.12s ease, box-shadow 0.12s ease;
+            width: 100%;
         }
 
-        input[type=number] {
-            -moz-appearance: textfield;
+            input:focus, select:focus {
+                outline: none;
+                border-color: var(--amber-500);
+                box-shadow: 0 0 0 3px var(--amber-100);
+            }
+
+            input:disabled {
+                background: var(--bg);
+                color: var(--text-400);
+            }
+
+            input[type=number]::-webkit-inner-spin-button,
+            input[type=number]::-webkit-outer-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
+            }
+
+            input[type=number] {
+                -moz-appearance: textfield;
+            }
+
+        .form-actions {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 0.6rem;
+            margin-top: 0.2rem;
         }
 
-        form button {
-            grid-column: span 2;
-            padding: 0.6rem;
-            background: #2563eb;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            font-size: 1rem;
+        /* ---------- Buttons ---------- */
+        button {
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 0.87rem;
+            font-weight: 500;
+            padding: 0.55rem 1rem;
+            border-radius: 7px;
+            border: 1px solid transparent;
             cursor: pointer;
+            transition: background 0.12s ease, border-color 0.12s ease, transform 0.05s ease;
+            white-space: nowrap;
         }
 
-            form button:hover {
-                background: #1d4ed8;
+            button:active {
+                transform: translateY(1px);
             }
 
+        .btn-primary {
+            background: var(--navy-900);
+            color: white;
+        }
+
+            .btn-primary:hover {
+                background: var(--navy-800);
+            }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text-900);
+            border-color: var(--border);
+        }
+
+            .btn-secondary:hover {
+                background: var(--bg);
+            }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-600);
+            border-color: transparent;
+        }
+
+            .btn-ghost:hover {
+                background: var(--bg);
+                color: var(--text-900);
+            }
+
+        .btn-danger-text {
+            background: transparent;
+            color: var(--danger-600);
+        }
+
+            .btn-danger-text:hover {
+                background: var(--danger-100);
+            }
+
+        /* ---------- Toolbar ---------- */
         .toolbar {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.75rem;
+            gap: 0.6rem;
             align-items: center;
         }
 
-            .toolbar input {
-                padding: 0.5rem;
-                border: 1px solid #ccc;
-                border-radius: 4px;
-                font-size: 1rem;
-                flex: 1;
-                min-width: 140px;
-            }
-
-            .toolbar button, .toolbar select {
-                padding: 0.5rem 0.8rem;
-                border: 1px solid #ccc;
-                border-radius: 4px;
-                font-size: 0.95rem;
-                background: white;
-                cursor: pointer;
-            }
-
-                .toolbar button.primary {
-                    background: #2563eb;
-                    color: white;
-                    border: none;
-                }
-
-                    .toolbar button.primary:hover {
-                        background: #1d4ed8;
-                    }
-
-            .toolbar .clear-link {
-                background: none;
-                border: none;
-                color: #2563eb;
-                text-decoration: underline;
-                cursor: pointer;
-                padding: 0.5rem;
-            }
-
-        .table-header-bar {
+        .search-group {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.5rem;
-            font-size: 0.9rem;
+            gap: 0.4rem;
+            flex: 1;
+            min-width: 240px;
         }
 
-            .table-header-bar select {
+            .search-group input {
+                min-width: 0;
+            }
+
+        .toolbar-spacer {
+            flex: 1;
+        }
+
+        /* ---------- Table section ---------- */
+        .table-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.9rem 1.3rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .result-count {
+            font-size: 0.82rem;
+            color: var(--text-600);
+        }
+
+        .sort-control {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.82rem;
+            color: var(--text-600);
+        }
+
+            .sort-control select {
+                width: auto;
                 padding: 0.4rem 0.6rem;
-                border: 1px solid #ccc;
-                border-radius: 4px;
-                font-size: 0.9rem;
-                background: white;
-                cursor: pointer;
+                font-size: 0.85rem;
             }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            background: white;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
         }
 
-        th, td {
+        thead th {
             text-align: left;
-            padding: 0.75rem 1rem;
-            border-bottom: 1px solid #eee;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+            color: var(--text-400);
+            padding: 0.7rem 1.3rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg);
         }
 
-        th {
-            background: #2563eb;
-            color: white;
+        tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background 0.1s ease;
         }
 
-        tr:last-child td {
-            border-bottom: none;
-        }
-
-        .edit-btn {
-            background: #059669;
-            color: white;
-            border: none;
-            padding: 0.35rem 0.7rem;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            margin-right: 0.4rem;
-        }
-
-            .edit-btn:hover {
-                background: #047857;
+            tbody tr:last-child {
+                border-bottom: none;
             }
 
-        .delete-btn {
-            background: #dc2626;
-            color: white;
-            border: none;
-            padding: 0.35rem 0.7rem;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.85rem;
-        }
-
-            .delete-btn:hover {
-                background: #b91c1c;
+            tbody tr:hover {
+                background: #FAFBFD;
             }
 
-        #status {
-            margin-bottom: 1rem;
+        td {
+            padding: 0.75rem 1.3rem;
             font-size: 0.9rem;
-            color: #555;
+            vertical-align: middle;
+        }
+
+        .student-name-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--navy-800);
+            color: white;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .id-chip {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.8rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 0.2rem 0.5rem;
+            border-radius: 5px;
+            color: var(--text-600);
+        }
+
+        .course-tag {
+            display: inline-block;
+            font-size: 0.78rem;
+            background: var(--amber-100);
+            color: var(--amber-600);
+            padding: 0.25rem 0.6rem;
+            border-radius: 5px;
+            font-weight: 500;
+        }
+
+        .row-actions {
+            display: flex;
+            gap: 0.4rem;
+            justify-content: flex-end;
+        }
+
+            .row-actions button {
+                padding: 0.4rem 0.7rem;
+                font-size: 0.8rem;
+            }
+
+        .empty-state {
+            padding: 3rem 1.3rem;
+            text-align: center;
+            color: var(--text-400);
+        }
+
+        .empty-state-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-600);
+            margin-bottom: 0.3rem;
+        }
+
+        @media (max-width: 720px) {
+            .form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .shell {
+                padding: 1.25rem 1rem 3rem;
+            }
+
+            .app-bar {
+                padding: 0.8rem 1.25rem;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Student Records Manager</h1>
-        <p id="status">Loading students...</p>
 
-        <form id="addForm">
-            <input type="hidden" id="editMode" value="false">
-            <input type="number" id="id" placeholder="ID" min="1" step="1" required>
-            <input type="text" id="name" placeholder="Name" required>
-            <input type="number" id="age" placeholder="Age" min="16" max="120" step="1" required>
-            <input type="text" id="course" placeholder="Course" required>
-            <button type="submit" id="submitBtn">Add Student</button>
-            <button type="button" id="cancelEditBtn" onclick="cancelEdit()" style="display:none; grid-column: span 2; background:#6b7280;">Cancel Edit</button>
-        </form>
+    <div class="app-bar">
+        <div class="brand">
+            <div class="brand-mark">R</div>
+            <div>
+                <div class="brand-text">Registry</div>
+                <div class="brand-sub">Student Records System</div>
+            </div>
+        </div>
+        <div class="app-bar-right" id="clock"></div>
+    </div>
 
-        <div class="toolbar">
-            <input type="number" id="searchId" placeholder="Search by ID" min="1" step="1">
-            <button class="primary" onclick="searchById()">Find by ID</button>
+    <div class="shell">
 
-            <input type="text" id="searchName" placeholder="Search by name">
-            <button class="primary" onclick="searchByName()">Find by name</button>
-
-            <button class="clear-link" onclick="loadStudents()">Show all / clear search</button>
-            <button class="primary" onclick="downloadCsv()">Download CSV</button>
+        <div class="page-heading">
+            <div>
+                <h1>Students</h1>
+                <p>Add, search, and manage enrolled student records.</p>
+            </div>
         </div>
 
-        <div class="table-header-bar">
-            <span id="resultCount"></span>
-            <label for="sortBy">Sort by:</label>
-            <select id="sortBy" onchange="sortStudents()">
-                <option value="">Date added</option>
-                <option value="name">Name</option>
-                <option value="age">Age</option>
-                <option value="course">Course</option>
-            </select>
+        <div class="stats-strip">
+            <div class="stat">
+                <div class="stat-label">Total students</div>
+                <div class="stat-value" id="statTotal">—</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Courses represented</div>
+                <div class="stat-value" id="statCourses">—</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Average age</div>
+                <div class="stat-value" id="statAvgAge">—</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Currently showing</div>
+                <div class="stat-value accent" id="statShowing">—</div>
+            </div>
         </div>
 
-        <table>
-            <thead>
-                <tr><th>ID</th><th>Name</th><th>Age</th><th>Course</th><th></th></tr>
-            </thead>
-            <tbody id="studentTableBody"></tbody>
-        </table>
+        <p id="status"></p>
+
+        <!-- Add / Edit panel -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2 id="formTitle">Add a student</h2>
+            </div>
+            <div class="panel-body">
+                <form id="addForm">
+                    <input type="hidden" id="editMode" value="false">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="id">Student ID</label>
+                            <input type="number" id="id" min="1" step="1" placeholder="e.g. 1042" required>
+                        </div>
+                        <div class="field">
+                            <label for="name">Full name</label>
+                            <input type="text" id="name" placeholder="e.g. Maya Chen" required>
+                        </div>
+                        <div class="field">
+                            <label for="age">Age</label>
+                            <input type="number" id="age" min="16" max="120" step="1" placeholder="e.g. 22" required>
+                        </div>
+                        <div class="field">
+                            <label for="course">Course</label>
+                            <input type="text" id="course" placeholder="e.g. Software Testing" required>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary" id="submitBtn">Add student</button>
+                            <button type="button" class="btn-ghost" id="cancelEditBtn" onclick="cancelEdit()" style="display:none;">Cancel</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Search / actions toolbar -->
+        <div class="panel">
+            <div class="panel-body">
+                <div class="toolbar">
+                    <div class="search-group">
+                        <input type="number" id="searchId" min="1" step="1" placeholder="Search by ID">
+                        <button class="btn-secondary" onclick="searchById()">Find</button>
+                    </div>
+                    <div class="search-group">
+                        <input type="text" id="searchName" placeholder="Search by name">
+                        <button class="btn-secondary" onclick="searchByName()">Find</button>
+                    </div>
+                    <div class="toolbar-spacer"></div>
+                    <button class="btn-ghost" onclick="loadStudents()">Clear search</button>
+                    <button class="btn-secondary" onclick="downloadCsv()">Export CSV</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="panel">
+            <div class="table-toolbar">
+                <span class="result-count" id="resultCount">Loading…</span>
+                <div class="sort-control">
+                    <label for="sortBy">Sort by</label>
+                    <select id="sortBy" onchange="sortStudents()">
+                        <option value="">Date added</option>
+                        <option value="name">Name</option>
+                        <option value="age">Age</option>
+                        <option value="course">Course</option>
+                    </select>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>Course</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="studentTableBody"></tbody>
+            </table>
+            <div class="empty-state" id="emptyState" style="display:none;">
+                <div class="empty-state-title">No students to show</div>
+                <div id="emptyStateMessage">Add your first student using the form above.</div>
+            </div>
+        </div>
+
     </div>
 
     <script>
         const apiBase = "/api/students";
+
+        function tick() {
+            const now = new Date();
+            document.getElementById("clock").textContent = now.toLocaleString(undefined, {
+                weekday: 'short', hour: '2-digit', minute: '2-digit'
+            });
+        }
+        tick();
+        setInterval(tick, 30000);
 
         document.querySelectorAll('input[type=number]').forEach(input => {
             input.addEventListener('keydown', e => {
@@ -242,90 +655,147 @@
             });
         });
 
-        function renderStudents(students, emptyMessage) {
+        function setStatus(message, type) {
             const status = document.getElementById("status");
+            if (!message) {
+                status.className = "";
+                status.textContent = "";
+                return;
+            }
+            status.textContent = message;
+            status.className = "visible" + (type ? " " + type : "");
+        }
+
+        function initials(name) {
+            const parts = name.trim().split(/\s+/);
+            if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+
+        function updateStats(allStudents, shownCount) {
+            document.getElementById("statTotal").textContent = allStudents.length;
+            const courses = new Set(allStudents.map(s => s.course));
+            document.getElementById("statCourses").textContent = courses.size;
+            const avgAge = allStudents.length
+                ? Math.round(allStudents.reduce((sum, s) => sum + s.age, 0) / allStudents.length)
+                : 0;
+            document.getElementById("statAvgAge").textContent = allStudents.length ? avgAge : "—";
+            document.getElementById("statShowing").textContent = shownCount;
+        }
+
+        function renderStudents(students, emptyMessage, shownOverride) {
             const tbody = document.getElementById("studentTableBody");
+            const emptyState = document.getElementById("emptyState");
+            const resultCount = document.getElementById("resultCount");
             tbody.innerHTML = "";
 
+            const shownCount = shownOverride !== undefined ? shownOverride : students.length;
+            resultCount.textContent = students.length === 1 ? "1 record" : `${students.length} records`;
+
             if (students.length === 0) {
-                status.textContent = emptyMessage;
+                emptyState.style.display = "block";
+                document.getElementById("emptyStateMessage").textContent = emptyMessage;
             } else {
-                status.textContent = `${students.length} student(s) shown.`;
+                emptyState.style.display = "none";
             }
 
             students.forEach(student => {
                 const row = document.createElement("tr");
                 row.innerHTML = `
-            <td>${student.id}</td>
-            <td>${student.name}</td>
-            <td>${student.age}</td>
-            <td>${student.course}</td>
+            <td><span class="id-chip">${student.id}</span></td>
             <td>
-              <button class="edit-btn" onclick='startEdit(${JSON.stringify(student)})'>Edit</button>
-              <button class="delete-btn" onclick="deleteStudent(${student.id})">Delete</button>
+              <div class="student-name-cell">
+                <div class="avatar">${initials(student.name)}</div>
+                <span>${student.name}</span>
+              </div>
+            </td>
+            <td class="mono">${student.age}</td>
+            <td><span class="course-tag">${student.course}</span></td>
+            <td>
+              <div class="row-actions">
+                <button class="btn-secondary" onclick='startEdit(${JSON.stringify(student)})'>Edit</button>
+                <button class="btn-danger-text" onclick="deleteStudent(${student.id})">Delete</button>
+              </div>
             </td>
           `;
                 tbody.appendChild(row);
             });
+
+            return shownCount;
         }
 
         async function loadStudents() {
-            const status = document.getElementById("status");
             document.getElementById("searchId").value = "";
             document.getElementById("searchName").value = "";
             document.getElementById("sortBy").value = "";
+            setStatus("");
             try {
                 const response = await fetch(apiBase);
                 const students = await response.json();
-                renderStudents(students, "No students yet — add one below.");
+                renderStudents(students, "Add your first student using the form above.");
+                updateStats(students, students.length);
             } catch (err) {
-                status.textContent = "Failed to load students: " + err.message;
+                setStatus("Couldn't load students: " + err.message, "error");
+            }
+        }
+
+        async function refreshStatsOnly() {
+            try {
+                const response = await fetch(apiBase);
+                const students = await response.json();
+                return students;
+            } catch {
+                return [];
             }
         }
 
         async function searchById() {
-            const status = document.getElementById("status");
             const id = document.getElementById("searchId").value;
-            if (!id) { status.textContent = "Enter an ID to search."; return; }
-
+            if (!id) { setStatus("Enter an ID to search.", "error"); return; }
             try {
                 const response = await fetch(`${apiBase}/${id}`);
+                const all = await refreshStatsOnly();
                 if (!response.ok) {
                     renderStudents([], `No student found with ID ${id}.`);
+                    updateStats(all, 0);
+                    setStatus("");
                     return;
                 }
                 const student = await response.json();
                 renderStudents([student], "");
+                updateStats(all, 1);
+                setStatus("");
             } catch (err) {
-                status.textContent = "Search failed: " + err.message;
+                setStatus("Search failed: " + err.message, "error");
             }
         }
 
         async function searchByName() {
-            const status = document.getElementById("status");
             const name = document.getElementById("searchName").value.trim();
-            if (!name) { status.textContent = "Enter a name to search."; return; }
-
+            if (!name) { setStatus("Enter a name to search.", "error"); return; }
             try {
                 const response = await fetch(`${apiBase}/search?name=${encodeURIComponent(name)}`);
                 const students = await response.json();
+                const all = await refreshStatsOnly();
                 renderStudents(students, `No students found matching "${name}".`);
+                updateStats(all, students.length);
+                setStatus("");
             } catch (err) {
-                status.textContent = "Search failed: " + err.message;
+                setStatus("Search failed: " + err.message, "error");
             }
         }
 
         async function sortStudents() {
             const sortBy = document.getElementById("sortBy").value;
             if (!sortBy) { loadStudents(); return; }
-
-            const status = document.getElementById("status");
             try {
                 const response = await fetch(`${apiBase}/sorted?by=${sortBy}`);
                 const students = await response.json();
                 renderStudents(students, "No students to sort.");
+                updateStats(students, students.length);
+                setStatus("");
             } catch (err) {
-                status.textContent = "Sort failed: " + err.message;
+                setStatus("Sort failed: " + err.message, "error");
             }
         }
 
@@ -336,9 +806,10 @@
             document.getElementById("name").value = student.name;
             document.getElementById("age").value = student.age;
             document.getElementById("course").value = student.course;
-            document.getElementById("submitBtn").textContent = "Save Changes";
+            document.getElementById("formTitle").textContent = `Editing ${student.name}`;
+            document.getElementById("submitBtn").textContent = "Save changes";
             document.getElementById("cancelEditBtn").style.display = "inline-block";
-            document.getElementById("status").textContent = `Editing student ${student.id}. Update the fields and click Save Changes.`;
+            setStatus(`Editing student ${student.id}. Update the fields and save.`, "");
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
@@ -347,9 +818,10 @@
             form.reset();
             document.getElementById("editMode").value = "false";
             document.getElementById("id").disabled = false;
-            document.getElementById("submitBtn").textContent = "Add Student";
+            document.getElementById("formTitle").textContent = "Add a student";
+            document.getElementById("submitBtn").textContent = "Add student";
             document.getElementById("cancelEditBtn").style.display = "none";
-            document.getElementById("status").textContent = "Edit cancelled.";
+            setStatus("");
         }
 
         function downloadCsv() {
@@ -357,20 +829,19 @@
         }
 
         async function deleteStudent(id) {
-            const status = document.getElementById("status");
+            if (!confirm(`Delete student ${id}? This cannot be undone.`)) return;
             try {
                 const response = await fetch(`${apiBase}/${id}`, { method: "DELETE" });
                 if (!response.ok) throw new Error(await response.text());
-                status.textContent = `Student ${id} deleted.`;
+                setStatus(`Student ${id} deleted.`, "success");
                 loadStudents();
             } catch (err) {
-                status.textContent = "Delete failed: " + err.message;
+                setStatus("Delete failed: " + err.message, "error");
             }
         }
 
         document.getElementById("addForm").addEventListener("submit", async (e) => {
             e.preventDefault();
-            const status = document.getElementById("status");
             const form = document.getElementById("addForm");
             const isEdit = document.getElementById("editMode").value === "true";
             const id = parseInt(document.getElementById("id").value);
@@ -393,15 +864,16 @@
                 });
                 if (!response.ok) throw new Error(await response.text());
 
-                status.textContent = isEdit ? "Student updated." : "Student added.";
+                setStatus(isEdit ? "Student updated." : "Student added.", "success");
                 form.reset();
                 document.getElementById("id").disabled = false;
                 document.getElementById("editMode").value = "false";
-                document.getElementById("submitBtn").textContent = "Add Student";
+                document.getElementById("formTitle").textContent = "Add a student";
+                document.getElementById("submitBtn").textContent = "Add student";
                 document.getElementById("cancelEditBtn").style.display = "none";
                 loadStudents();
             } catch (err) {
-                status.textContent = (isEdit ? "Update failed: " : "Add failed: ") + err.message;
+                setStatus((isEdit ? "Update failed: " : "Add failed: ") + err.message, "error");
             }
         });
 
@@ -409,5 +881,3 @@
     </script>
 </body>
 </html>
-
-
